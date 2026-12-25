@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Un ticket pour Clarisse</title>
+<meta name="claude:search" content="Une carte cadeau de Noël animée. On gratte du doigt un ticket doré planté dans un seau de pop-corn, sur fond de rideau rouge de cinéma, pour découvrir la surprise, puis le pop-corn éclate. Ticket à gratter, scratch card, bon cadeau.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Outfit:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--red:#b80f2e;--dark:#7d0820;--ink:#35060f;--butter:#ffd23f;--white:#fffdf7}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--red) repeating-linear-gradient(90deg,#9d0a26 0 14px,#b80f2e 34px,#cf1f3e 52px,#b80f2e 70px,#9d0a26 88px);color:var(--white);font:17px/1.4 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;overflow:hidden;position:relative;padding-top:clamp(22px,5vh,52px)}
+h1{font:400 clamp(26px,7.2vw,42px)/1.12 Chango,Impact,sans-serif;text-align:center;text-wrap:balance;padding:0 18px;min-height:2.24em;display:grid;place-items:center;text-shadow:0 3px 0 var(--dark)}
+#scene{width:min(100%,430px);flex:1;display:flex;flex-direction:column;align-items:center;margin-top:clamp(14px,3vh,28px)}
+#ticket{position:relative;z-index:1;width:min(84%,350px);background:var(--white);color:var(--ink);padding:16px 16px 84px;border-radius:14px;transform:rotate(-2deg);box-shadow:0 10px 0 rgba(70,2,16,.35)}
+#ticket::before,#ticket::after{content:"";position:absolute;top:42px;width:22px;height:22px;border-radius:50%;background:#a50c29}
+#ticket::before{left:-11px}#ticket::after{right:-11px}
+#top{display:flex;justify-content:space-between;font-weight:600;font-size:15px;padding:0 8px 12px;border-bottom:2px dashed #d9b9ae;margin-bottom:14px}
+#zone{position:relative;border-radius:10px;overflow:hidden;background:#fff0b8;text-align:center;padding:20px 12px;min-height:262px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+#zone h2{font:400 clamp(20px,5.6vw,23px)/1.15 Chango,Impact,sans-serif;color:var(--red)}
+#zone b{font:400 80px/.95 Chango,Impact,sans-serif;color:var(--red)}
+#zone p{font-size:16px}#zone .who{font-weight:800;font-size:19px;margin-top:6px}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#foil{background:#e9b52c;touch-action:none;cursor:grab;transition:opacity .6s}
+#foil.off{opacity:0;pointer-events:none}
+#pop{pointer-events:none;z-index:5}
+</style>
+<main>
+  <h1 id="title" aria-live="polite">Clarisse, gratte ton ticket !</h1>
+  <div id="scene">
+    <div id="ticket">
+      <div id="top"><span>Ciné-surprise</span><span>Noël 2026</span></div>
+      <div id="zone">
+        <h2>Bon pour</h2><b>2</b><h2>places de cinéma</h2>
+        <p class="who">Clarisse et Damon</p>
+        <p>À Bruxelles. Choisissez le film, la salle et la date, Gaspard réserve.</p>
+        <canvas id="foil" aria-hidden="true"></canvas>
+      </div>
+    </div>
+<style>
+#bucket{position:relative;z-index:2;width:min(96%,400px);margin:-92px 0 max(-40vw,-160px);display:block;flex:none}
+#bucket.shake{animation:sh .5s}
+@keyframes sh{20%{transform:translate(-5px,3px) rotate(-1.5deg)}40%{transform:translate(5px,-6px) rotate(1.5deg)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-2px)}}
+#btn{position:absolute;z-index:6;bottom:18px;left:50%;transform:translateX(-50%);font:600 16px Outfit,system-ui,sans-serif;min-height:46px;padding:0 22px;border:0;border-radius:23px;background:var(--ink);color:var(--white);cursor:pointer;white-space:nowrap}
+#btn:focus-visible{outline:3px solid var(--white);outline-offset:3px}
+</style>
+    <svg id="bucket" viewBox="0 0 400 420" aria-hidden="true">
+      <defs><clipPath id="c"><path d="M40 82H360L300 420H100Z"/></clipPath></defs>
+      <g id="corn"></g>
+      <g clip-path="url(#c)"><path fill="#fffdf7" d="M0 60H400V420H0Z"/><g id="stripes" fill="#ffd23f"></g><path d="M306 60H400V420H258Z" fill="#7d0820" opacity=".16"/><path d="M0 82H400V96H0Z" fill="#7d0820" opacity=".18"/></g>
+      <rect x="32" y="74" width="336" height="16" rx="8" fill="#fffdf7"/>
+    </svg>
+  </div>
+  <button id="btn" type="button">Tout dévoiler</button>
+  <canvas id="pop" aria-hidden="true"></canvas>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),foil=$('foil'),pop=$('pop'),zone=$('zone'),btn=$('btn'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// seau et pop-corn
+const kern=(x,y,s,r)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><circle cx="-9" cy="3" r="12" fill="#f3d58a"/><circle cx="9" cy="4" r="12" fill="#f8e2a6"/><circle cx="0" cy="-8" r="13" fill="#fffaf0"/><circle cx="-8" cy="-1" r="9" fill="#fffaf0"/><circle cx="8" cy="0" r="8" fill="#fffaf0"/><circle cx="1" cy="4" r="5" fill="#e0a63a"/></g>`;
+$('corn').innerHTML=Array.from({length:30},(_,i)=>{const row=i<13?0:1,k=row?i-13:i,n=row?17:13;return kern(52+k*296/(n-1),(row?70:50)+(i*37%11)-5,1.15+(i%3)*.12,i*67%360)}).join('');
+$('stripes').innerHTML=[0,1,2,3].map(i=>`<path d="M${40+i*91.4} 60h45.7L${128.6+i*57.1} 420h-28.6Z"/>`).join('');
+// pellicule à gratter
+const g=foil.getContext('2d'),COL=16,ROW=14;let W,H,cells,done=false,last=null;
+function paint(){
+  const r=foil.getBoundingClientRect();W=zone.clientWidth;H=zone.clientHeight;const d=Math.min(devicePixelRatio||1,2);
+  foil.width=W*d;foil.height=H*d;g.setTransform(d,0,0,d,0,0);g.globalCompositeOperation='source-over';
+  const l=g.createLinearGradient(0,0,W,H);[[0,'#d99a1c'],[.3,'#ffd95a'],[.5,'#fff0a8'],[.7,'#f2bd35'],[1,'#c98612']].forEach(s=>l.addColorStop(...s));
+  g.fillStyle=l;g.fillRect(0,0,W,H);
+  g.fillStyle='rgba(125,60,0,.16)';for(let y=14,o=0;y<H;y+=26,o^=1)for(let x=o?24:8;x<W;x+=32){g.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,q=k%2?3:7;g.lineTo(x+q*Math.cos(a),y+q*Math.sin(a))}g.fill()}
+  g.fillStyle='#5a2a00';g.textAlign='center';g.font='30px Chango,Impact,sans-serif';g.fillText('Gratte ici',W/2,H/2+4);
+  g.font='600 16px Outfit,sans-serif';g.fillText('avec ton doigt',W/2,H/2+30);
+  foil.style.background='none';cells=new Set();last=null;
+}
+function rub(x,y){
+  g.globalCompositeOperation='destination-out';g.lineWidth=46;g.lineCap=g.lineJoin='round';
+  const a=last||[x,y];g.beginPath();g.moveTo(...a);g.lineTo(x+.01,y);g.stroke();
+  const n=Math.ceil(Math.hypot(x-a[0],y-a[1])/8)+1;
+  for(let i=0;i<=n;i++){const px=a[0]+(x-a[0])*i/n,py=a[1]+(y-a[1])*i/n;for(let c=0;c<COL;c++)for(let r=0;r<ROW;r++)if(Math.hypot((c+.5)*W/COL-px,(r+.5)*H/ROW-py)<23)cells.add(c*100+r)}
+  last=[x,y];if(cells.size/(COL*ROW)>.55)reveal();
+}
+// le ticket est légèrement incliné : offsetX/offsetY sont déjà dans son repère
+foil.addEventListener('pointerdown',e=>{if(done)return;try{foil.setPointerCapture(e.pointerId)}catch{}last=null;rub(e.offsetX,e.offsetY)});
+foil.addEventListener('pointermove',e=>{if(done||!last)return;rub(e.offsetX,e.offsetY)});
+for(const t of['pointerup','pointercancel'])foil.addEventListener(t,()=>last=null);
+function reveal(){
+  if(done)return;done=true;foil.classList.add('off');$('title').textContent='Joyeux Noël, à vos pop-corn !';btn.textContent='Encore du pop-corn';burst();
+}
+btn.addEventListener('click',()=>done?burst():reveal());
+// explosion de pop-corn
+const sprite=document.createElement('canvas');sprite.width=sprite.height=96;{const s=sprite.getContext('2d');s.translate(48,48);s.scale(1.6,1.6);for(const[x,y,r,c]of[[-9,3,12,'#f3d58a'],[9,4,12,'#f8e2a6'],[0,-8,13,'#fffaf0'],[-8,-1,9,'#fffaf0'],[8,0,8,'#fffaf0'],[1,4,5,'#e0a63a']]){s.fillStyle=c;s.beginPath();s.arc(x,y,r,0,7);s.fill()}}
+const p=pop.getContext('2d');let bits=[],run=0,prev=0;
+function burst(){
+  if(calm)return;const m=pop.getBoundingClientRect(),b=$('bucket').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+  if(!run){pop.width=m.width*d;pop.height=m.height*d}p.setTransform(d,0,0,d,0,0);
+  const x=b.left-m.left+b.width/2,y=b.top-m.top+b.height*.15,up=Math.sqrt(2*1500*y);
+  for(let i=0;i<90&&bits.length<260;i++)bits.push({x:x+(Math.random()-.5)*b.width*.7,y,vx:(Math.random()-.5)*Math.min(m.width,900)*.95,vy:-up*(.45+Math.random()*.6),a:Math.random()*7,w:(Math.random()-.5)*12,s:26+Math.random()*26,t:Math.random()*.7});
+  const k=$('bucket').classList;k.remove('shake');void $('bucket').getBoundingClientRect();k.add('shake');
+  if(!run){prev=performance.now();run=requestAnimationFrame(step)}
+}
+function step(now){
+  const dt=Math.min((now-prev)/1000,.04),w=pop.clientWidth,h=pop.clientHeight;prev=now;p.clearRect(0,0,w,h);
+  for(const b of bits){if((b.t-=dt)>0)continue;b.vy+=1500*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.w*dt;p.save();p.translate(b.x,b.y);p.rotate(b.a);p.drawImage(sprite,-b.s/2,-b.s/2,b.s,b.s);p.restore()}
+  bits=bits.filter(b=>b.y<h+60);run=bits.length?requestAnimationFrame(step):0;
+}
+paint();
+document.fonts?.load('30px Chango').then(()=>{if(!done&&!cells.size)paint()}).catch(()=>{});
+let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;if(!done)paint()}});
+}
+</script>
+</body>
+</html>
